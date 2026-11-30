@@ -167,6 +167,7 @@ export function BackupSection() {
                     style={[styles.button, { backgroundColor: hasData ? theme.divider : theme.disabled }]}
                     onPress={handleCreateBackup}
                     disabled={!hasData || isCreatingBackup || isRestoring}
+                    activeOpacity={0.6}
                 >
                     {isCreatingBackup ? (
                         <ActivityIndicator color={theme.info} size="small" />
@@ -185,6 +186,7 @@ export function BackupSection() {
                     style={[styles.button, { backgroundColor: theme.divider }]}
                     onPress={handleRestoreBackup}
                     disabled={isCreatingBackup || isRestoring}
+                    activeOpacity={0.6}
                 >
                     {isRestoring ? (
                         <ActivityIndicator color={theme.info} size="small" />

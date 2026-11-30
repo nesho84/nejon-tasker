@@ -201,14 +201,18 @@ export default function SettingsScreen() {
                             {tr.ads.privacyRow}
                         </Text>
                         <TouchableOpacity
-                            style={[styles.wideButton, { backgroundColor: theme.teal + '20' }]}
+                            style={[styles.wideButton, { backgroundColor: theme.info + '20' }]}
                             onPress={handleAdPrivacy}
+                            activeOpacity={0.6}
                         >
-                            <MaterialDesignIcons name="shield-account-outline" size={16} color={theme.teal + '90'} />
-                            <Text style={[styles.wideButtonText, { color: theme.teal + '90' }]}>
+                            <MaterialDesignIcons name="shield-account-outline" size={16} color={theme.info} />
+                            <Text style={[styles.wideButtonText, { color: theme.info }]}>
                                 {tr.ads.privacyButton}
                             </Text>
                         </TouchableOpacity>
+                        <Text style={[styles.infoText, { color: theme.placeholder }]}>
+                            {tr.ads.privacyInfo}
+                        </Text>
                     </View>
                 )}
 
@@ -276,5 +280,12 @@ const styles = StyleSheet.create({
         fontSize: 16,
         fontWeight: "600",
         includeFontPadding: false,
+    },
+    // Same as the hint under "Check for updates"
+    infoText: {
+        fontSize: 13,
+        textAlign: "center",
+        marginTop: 8,
+        marginBottom: 1,
     },
 });

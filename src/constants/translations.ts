@@ -181,6 +181,7 @@ export const TRANSLATIONS = {
         ads: {
             privacyRow: "Ad privacy",
             privacyButton: "Privacy settings",
+            privacyInfo: "Change your consent for personalized ads.",
             privacyError: "Couldn't open the ad privacy settings. Please try again.",
             closeAd: "Close ad",
         },
@@ -415,6 +416,7 @@ export const TRANSLATIONS = {
         ads: {
             privacyRow: "Werbung & Datenschutz",
             privacyButton: "Datenschutzeinstellungen",
+            privacyInfo: "Ändere deine Einwilligung für personalisierte Werbung.",
             privacyError: "Die Datenschutz-Einstellungen für Werbung konnten nicht geöffnet werden. Bitte versuche es erneut.",
             closeAd: "Werbung schließen",
         },
@@ -649,6 +651,7 @@ export const TRANSLATIONS = {
         ads: {
             privacyRow: "Privatësia e reklamave",
             privacyButton: "Cilësimet e privatësisë",
+            privacyInfo: "Ndrysho pëlqimin për reklamat e personalizuara.",
             privacyError: "Cilësimet e privatësisë nuk u hapën. Provo përsëri.",
             closeAd: "Mbyll reklamën",
         },
