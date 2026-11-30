@@ -1,6 +1,5 @@
 import {
     BANNER_CLOSE_DELAY_MS,
-    BANNER_DISMISS_RESET_MS,
     BANNER_UNIT_ID,
     CONNECTIVITY_DEBOUNCE_MS,
 } from "@/constants/ads";
@@ -44,7 +43,6 @@ export default function AdBanner() {
     // refresh never collapses a visible ad.
     const loaded = useAdsStore((state) => state.bannerLoaded);
     const dismissed = useAdsStore((state) => state.bannerDismissed);
-    const dismissedAt = useAdsStore((state) => state.bannerDismissedAt);
     const markBannerLoaded = useAdsStore((state) => state.markBannerLoaded);
     const dismissBanner = useAdsStore((state) => state.dismissBanner);
     const restoreBanner = useAdsStore((state) => state.restoreBanner);
@@ -120,11 +118,12 @@ export default function AdBanner() {
         if (prevOnline === false && wasMounted) bannerRef.current?.load();
     }, [online, loaded, shouldRenderBannerAd]);
 
-    // On resume: a dismissal older than BANNER_DISMISS_RESET_MS ends — the banner remounts and
-    // requests a fresh ad, and the close button waits its delay again. Otherwise reload, since
-    // the ad's WebView can be reclaimed while the app is suspended.
+    // On resume: a dismissal ends — the banner remounts and requests a fresh ad, and the close
+    // button waits its delay again. A swipe from recents can keep the process alive, and to JS
+    // that reopen is just another resume. Otherwise reload, since the ad's WebView can be
+    // reclaimed while the app is suspended.
     useForeground(() => {
-        if (dismissedAt !== null && Date.now() - dismissedAt >= BANNER_DISMISS_RESET_MS) {
+        if (dismissed) {
             setShowClose(false);
             restoreBanner();
             return;
