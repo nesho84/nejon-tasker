@@ -278,8 +278,6 @@ export const useTaskStore = create<TaskState>((set, get) => ({
         const previousTasks = [...get().allTasks];
 
         try {
-            const now = new Date().toISOString();
-
             // Reverse taskIds because we store DESC in DB
             // Visual order [B,A,C] needs B=highest position to show first
             const reversedIds = [...taskIds].reverse();
@@ -290,7 +288,7 @@ export const useTaskStore = create<TaskState>((set, get) => ({
                     .map(task => {
                         const newIndex = reversedIds.indexOf(task.id);
                         if (newIndex !== -1) {
-                            return { ...task, order_position: newIndex, updatedAt: now };
+                            return { ...task, order_position: newIndex };
                         }
                         return task;
                     })

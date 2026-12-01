@@ -105,14 +105,13 @@ export async function deleteLabel(id: string): Promise<void> {
 export async function reorderLabels(labelIds: string[]): Promise<void> {
     const db = await getDB();
     try {
-        const now = new Date().toISOString();
         await db.withExclusiveTransactionAsync(async (txn) => {
             // exclusive txn runs on its own connection; busy_timeout is per-connection
             await txn.execAsync("PRAGMA busy_timeout = 5000;");
             for (let i = 0; i < labelIds.length; i++) {
                 await txn.runAsync(
-                    "UPDATE labels SET order_position = ?, updatedAt = ? WHERE id = ?",
-                    [i, now, labelIds[i]]
+                    "UPDATE labels SET order_position = ? WHERE id = ?",
+                    [i, labelIds[i]]
                 );
             }
         });

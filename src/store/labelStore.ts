@@ -153,8 +153,6 @@ export const useLabelStore = create<LabelState>()(persist((set, get) => ({
         const previousLabels = [...get().labels];
 
         try {
-            const now = new Date().toISOString();
-
             // Reverse labelIds because we store DESC in DB
             // Visual order [B,A,C] needs B=highest position to show first
             const reversedIds = [...labelIds].reverse();
@@ -165,7 +163,7 @@ export const useLabelStore = create<LabelState>()(persist((set, get) => ({
                     .map(label => {
                         const newIndex = reversedIds.indexOf(label.id);
                         if (newIndex !== -1) {
-                            return { ...label, order_position: newIndex, updatedAt: now };
+                            return { ...label, order_position: newIndex };
                         }
                         return label;
                     })
