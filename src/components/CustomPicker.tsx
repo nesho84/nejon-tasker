@@ -100,6 +100,7 @@ export default function CustomPicker({
             <FlatList
               data={items}
               keyExtractor={(item) => String(item.value)}
+              ItemSeparatorComponent={() => <View style={[styles.separator, { backgroundColor: borderColor }]} />}
               renderItem={({ item }) => (
                 <TouchableOpacity
                   style={[
@@ -108,7 +109,6 @@ export default function CustomPicker({
                       backgroundColor: selectedValue === item.value
                         ? `${selectedColor}15`
                         : 'transparent',
-                      borderBottomColor: borderColor,
                     }
                   ]}
                   onPress={() => handleSelect(item.value)}
@@ -182,11 +182,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 16,
-    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   optionText: {
     fontSize: 17,
     flex: 1,
     fontWeight: '500',
+  },
+  separator: {
+    height: StyleSheet.hairlineWidth,
   },
 });
