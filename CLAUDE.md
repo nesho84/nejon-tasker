@@ -2,6 +2,11 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Docs
+
+`docs/` holds the project documents: `roadmap.md` (bugs to investigate, later work, future features),
+`architecture.md`, `testing.md` and `release.md`. Keep them current in the same change. How we work is the last section of this file.
+
 ## Critical: Expo SDK version
 
 This project is on **Expo SDK 58 / React Native 0.88 / React 19.3**. Expo APIs change between
@@ -23,7 +28,7 @@ Native modules (`expo-sqlite`, `expo-notifications`, `expo-battery`, `expo-inten
 `react-native-reanimated`, `react-native-gesture-handler`,
 `react-native-draggable-flatlist`)
 **do not work in Expo Go** — use the dev client. There is no Jest suite; verify with
-`npx tsc --noEmit` and `npm run lint`. See `README.md` for the full build/EAS/OTA workflow.
+`npx tsc --noEmit` and `npm run lint`. See `docs/release.md` for the full build/EAS/OTA workflow.
 
 ## Path aliases
 
@@ -32,8 +37,8 @@ Native modules (`expo-sqlite`, `expo-notifications`, `expo-battery`, `expo-inten
 
 ## Architecture
 
-Detailed architecture (data layer, stores, routing, notifications, backup) lives in `README.md`
-under "Architecture" — read it before making cross-cutting changes. Key points to internalize:
+Detailed architecture (data layer, stores, routing, notifications, backup) lives in `docs/architecture.md`
+— read it before making cross-cutting changes. Key points to internalize:
 
 - **Routing** is Expo Router (file-based). `src/app/_layout.tsx` initializes SQLite and loads the
   task/label stores *before* rendering (shows `AppLoading` until ready), then gates the app behind
@@ -60,7 +65,7 @@ under "Architecture" — read it before making cross-cutting changes. Key points
   (e.g. `useTaskFilter`) use a plain `useX` name and a named export, like every other hook.
 
 - **Auto modals** (Store update, Enable notifications, Store review) share `autoModalsStore`; the rules and the
-  startup order live in `useAutoModalsSync`. See README "Auto modals".
+  startup order live in `useAutoModalsSync`. See `docs/architecture.md` "Auto modals".
 
 - **Notifications** use **expo-notifications** (not notifee). `useNotificationsSync` (`src/hooks`) owns
   permission requests, the task-reminder scheduler (a `DATE` trigger so Android fires at the exact
@@ -86,21 +91,47 @@ under "Architecture" — read it before making cross-cutting changes. Key points
   `InteractionManager`, which it still calls, so `_layout.tsx` has a **TEMP shim** (rAF, mirrors
   upstream PR #628). Remove the shim once a release includes that fix. Its Reanimated
   "Dependencies should only be used on the web" dev warning is harmless.
-  **Known bug (Nov 2026, not fixed): a row gets stuck active.** Sometimes, after some drags, a long-pressed
-  row stays highlighted and can't be dragged or tapped until the app reloads. The likely cause is in the
-  library, not in our code:
-  - `reset()` (clears the active index and the finger offset) only runs when the list *order* changes
-    (`dataHasChanged` in `DraggableFlatList.tsx`).
-  - A drop that keeps the same order skips it, leaving the active index and a non-zero `touchTranslate`.
-  - The next long-press released without moving then counts as "moved", so `onDragEnd` never fires.
-    The row stays `isActive`, and our `TouchableOpacity` is `disabled` while active, so taps do nothing.
+  **Known bug (Nov 2026, not fixed): a row gets stuck active.** The cause, the repro, the fix and the
+  `react-native-reorderable-list` migration notes are in `docs/architecture.md`, "Known issues".
 
-  Repro: drop a task back in its own spot a few times, then long-press another and release without
-  moving. Fix: the migration below, or patch the library to call `reset()` after every drop.
-  **Alternative to switch to:** `react-native-reorderable-list` (actively maintained, already
-  RN 0.88-safe, FlatList-based). It supports nicer ordering: drop indicator, add/remove layout
-  animations and custom cell animations. Migration notes:
-  `drag`/`isActive` come from `useReorderableDrag()`/`useIsActive()` (needs `shouldUpdateActiveItem`),
-  so `taskCard` becomes a real component. `onDragEnd({ data })` becomes `onReorder({ from, to })` +
-  `reorderItems()`. LabelList's `activationDistance={24}` has no direct prop, so check the `panGesture`
-  prop. Test Android issue #66 (offsets after mid-list inserts).
+## How we work
+
+**Steps**
+
+- Explain first: what changes, what else it touches, how it's tested. Change code only after "go ahead". Ask in chat.
+- One change at a time: change, test on the phone, wait for an OK, then the next one. This holds even when several changes are approved together.
+- A question ("why is X like this?") is not a request to change X. If the code is right, explain it and leave it.
+- Handle side findings right away, in the same round. Don't drip-feed them: find the root cause, check the whole feature, then write one summary.
+
+**Git**
+
+- Claude commits only when asked. "Commit and push so I can review" means a new feature branch.
+- Commit messages are short: `type(scope): text`. The scope names the exact module (`task-store`, not `store`). No attribution lines.
+- Releases: a patch bump that rolls over after 9 (2.1.9 → 2.2.0), with versionCode and buildNumber +1. Make one "New Version X (code)" commit that includes package-lock's own version fields, and an annotated tag X. See [docs/release.md](docs/release.md).
+- Use EAS only for production builds; test builds run locally (`npx expo run:android`). The developer runs long builds (prebuild, gradle, release) in their own terminal.
+- OTA updates go only to a runtime version that is already live on Play. A git tag doesn't mean it's released.
+
+**Checking**
+
+- There are no tests (no Jest setup, on purpose): check with `npx tsc --noEmit`, `npm run lint` and the phone.
+- Before calling a change done, grep the whole repo for every renamed or removed name.
+- One bug found means checking every similar place for it, including fast and double taps.
+- Test on the phone the way people use the app: offline, force-stop, fresh setup, rotation, typing letter by letter, another keyboard. See [docs/testing.md](docs/testing.md).
+- Report a known weakness first, as a flaw, never as "passed" or "harmless".
+- Check the official docs and upstream issues before proposing a fix. A name found in `node_modules` proves it exists, not that it's the right fix.
+- Check iOS behaviour in the code too, even without an iOS build.
+
+**Code**
+
+- Follow the pattern the repo already uses. Smallest diff in one place; no new helper file for a small fix.
+- Types go below the imports. Keep comments short. Use bracketed `if`s, no chained ternaries, no throwaway locals.
+- Keep try/catch with a `console.error` in handlers. Don't add guards for cases that can't happen today.
+- Buttons: one that waits for a request stays locked until it's done; a once-only action locks after the first tap; data already on the phone needs no lock.
+- Debug-only files live in `src/debug/`, with short names. The debug panel ships in release (5 taps on the About version), so never hide it behind `__DEV__`.
+- Prayer and Tasker share some features (ads, the debug tab, the auto modals). Port a feature by adding the missing parts to the other app; never delete from either without asking. Comments never name the other repo.
+
+**Words and design**
+
+- Say px, not dp, and "modal", not popup. The Expo Router routes in `(sheets)` are "bottom sheets".
+- Albanian is the reference language: native and short, informal "ti". Software loanwords ("Update") are fine.
+- The developer's mockups are the spec. A style asked for one view must not leak into the others.
