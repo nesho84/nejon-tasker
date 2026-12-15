@@ -28,6 +28,9 @@ export default function SettingsScreen() {
     const topInset = 8;
     const bottomInset = insets.bottom + 8;
 
+    // Switch colour when off (theme toggle in light mode, notifications off)
+    const switchOffColor = mode === "light" ? LIGHT.border : DARK.disabled;
+
     // ------------------------------------------------------------
     // Handle Theme Toggle
     // ------------------------------------------------------------
@@ -98,7 +101,7 @@ export default function SettingsScreen() {
                         <MaterialDesignIcons
                             name={mode === "light" ? "toggle-switch-off-outline" : "toggle-switch"}
                             size={40}
-                            color={mode === "light" ? LIGHT.border : DARK.disabled}
+                            color={switchOffColor}
                         />
                     </TouchableOpacity>
                 </View>
@@ -129,7 +132,7 @@ export default function SettingsScreen() {
                         <MaterialDesignIcons
                             name={notificationsEnabled ? "toggle-switch" : "toggle-switch-off-outline"}
                             size={40}
-                            color={notificationsEnabled ? theme.primary : (mode === "light" ? LIGHT.border : DARK.disabled)}
+                            color={notificationsEnabled ? theme.primary : switchOffColor}
                             onPress={handleNotificationsToggle}
                             style={{ marginVertical: -11 }}
                         />
