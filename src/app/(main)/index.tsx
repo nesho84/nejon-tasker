@@ -102,7 +102,7 @@ export default function LabelsScreen() {
                             bottom: bottomInset,
                         }
                     ]}
-                    onPress={() => router.navigate("/(modals)/addLabel")}
+                    onPress={() => router.navigate("/(sheets)/addLabel")}
                     activeOpacity={0.8}
                 >
                     <MaterialDesignIcons name="plus" size={28} color={theme.inverse} />

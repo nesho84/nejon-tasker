@@ -42,9 +42,9 @@ const RootStack = () => {
       {/* Main app, only after onboarding */}
       <Stack.Protected guard={onboardingComplete} redirectTo="/onboarding">
         <Stack.Screen name="(main)" />
-        {/* Modal Screens */}
+        {/* Bottom sheets */}
         <Stack.Screen
-          name="(modals)"
+          name="(sheets)"
           options={{
             presentation: "transparentModal",
             animation: "slide_from_bottom",
@@ -105,7 +105,7 @@ export default function RootLayout() {
       <GestureHandlerRootView style={{ flex: 1 }}>
         <RootStack />
         <ModalProvider />
-        {/* Debug mode only: opens the debug sheet from any screen */}
+        {/* Debug mode only: opens the debug bottom sheet from any screen */}
         <DebugTab />
       </GestureHandlerRootView>
     </SafeAreaProvider>

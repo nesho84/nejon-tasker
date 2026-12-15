@@ -130,7 +130,7 @@ function DrawerContent({ closeDrawer }: DrawerContentProps) {
                     activeOpacity={0.7}
                     onPress={() => {
                         closeDrawer();
-                        router.navigate("/(modals)/addLabel");
+                        router.navigate("/(sheets)/addLabel");
                     }}
                 >
                     <MaterialIcons name="add" size={24} color={theme.text} />

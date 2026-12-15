@@ -7,7 +7,7 @@ import { ComponentRef, useRef } from "react";
 import { NativeScrollEvent, NativeSyntheticEvent, Text, View } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
 
-// Last scroll position: the sheet reopens where it was left (until the app restarts)
+// Last scroll position: the bottom sheet reopens where it was left (until the app restarts)
 let lastScrollY = 0;
 
 export default function DebugTools() {
@@ -54,16 +54,16 @@ export default function DebugTools() {
         onScroll={handleScroll}
         onContentSizeChange={restoreScroll}
       >
-        <View style={globalStyles.modalContainer}>
+        <View style={globalStyles.bottomSheetContainer}>
 
           {/* Title row */}
-          <View style={globalStyles.modalTitleRow}>
-            <Text style={[globalStyles.modalTitle, { color: theme.danger }]}>Debug tools</Text>
+          <View style={globalStyles.bottomSheetTitleRow}>
+            <Text style={[globalStyles.bottomSheetTitle, { color: theme.danger }]}>Debug tools</Text>
             <MaterialDesignIcons name="wrench" size={20} color={theme.danger} />
           </View>
 
           {/* Divider below title */}
-          <View style={[globalStyles.modalDivider, { backgroundColor: theme.divider }]} />
+          <View style={[globalStyles.bottomSheetDivider, { backgroundColor: theme.divider }]} />
 
           <DebugPanel />
         </View>

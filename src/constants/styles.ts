@@ -56,26 +56,26 @@ export const globalStyles = StyleSheet.create({
         marginVertical: 10,
     },
 
-    // Modal forms
-    modalContainer: {
+    // Bottom sheets
+    bottomSheetContainer: {
         flexGrow: 1,
         paddingHorizontal: 14,
         paddingTop: 8,
         paddingBottom: 14,
         gap: 10,
     },
-    modalTitleRow: {
+    bottomSheetTitleRow: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
         marginBottom: 2,
     },
-    modalTitle: {
+    bottomSheetTitle: {
         fontSize: 18,
         fontWeight: '700',
         letterSpacing: 0.5,
     },
-    modalDivider: {
+    bottomSheetDivider: {
         height: 1.8,
     },
     inputLabel: {
@@ -109,7 +109,7 @@ export const globalStyles = StyleSheet.create({
         fontWeight: '600',
     },
 
-    // Label modals
+    // Label bottom sheets
     accentDot: {
         width: 12,
         height: 12,

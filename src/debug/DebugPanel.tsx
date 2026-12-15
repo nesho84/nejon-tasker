@@ -22,7 +22,7 @@ import {
     UP_TO_DATE_HINT,
 } from "./debugUi";
 
-// Debug tools list — shown in the debug sheet ((modals)/debugTools), opened by DebugTab from any screen
+// Debug tools list — shown in the debug bottom sheet ((sheets)/debugTools), opened by DebugTab from any screen
 export default function DebugPanel() {
     // Stores
     const theme = useThemeStore((state) => state.theme);

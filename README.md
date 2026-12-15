@@ -45,7 +45,7 @@ Press `a` to open on Android emulator, or `i` for iOS simulator.
 src/
 ├── app/                   # Expo Router screens
 │   ├── (main)/            # Drawer + Stack: Tasks (index), Reminders, Favorites, Trash, Settings, About
-│   ├── (modals)/          # Transparent bottom-sheet modals: edit task, add/edit label
+│   ├── (sheets)/          # Transparent bottom sheets: edit task, add/edit label
 │   └── (onboarding)/      # First-launch language selection + feature slides
 ├── components/            # Shared UI (AppScreen, TaskItem, CustomPicker, ColorPicker, BackupSection, …)
 ├── constants/             # Colors, translations.ts (i18n strings)
@@ -69,7 +69,7 @@ File-based routing. `src/app/_layout.tsx` (`RootLayout`) first runs `setupDataba
 task/label stores, showing `AppLoading` until the DB is ready. It then renders `RootStack`, which uses
 `Stack.Protected` to gate the app behind `onboardingComplete` — until onboarding is done, only the
 onboarding flow is reachable. `(main)` is a `react-native-drawer-layout` Drawer (label list +
-navigation) wrapping a Stack; `(modals)` are transparent bottom sheets.
+navigation) wrapping a Stack; `(sheets)` are transparent bottom sheets.
 
 ### Data — SQLite + Zustand (two-tier)
 
@@ -106,7 +106,7 @@ Powered by **`expo-notifications`** (local notifications only — no push, no no
   + "...", like the drawer), "Task Reminder" subtext, label color, task text (trimmed, cut at 200 chars —
   the tap opens the full task), `data: { taskId }`.
 - **`hooks/useNotificationsSync.ts`** (root layout's global hooks, `useNotificationsSync(isDbReady)`) — the foreground handler, and
-  notification **taps**: `useLastNotificationResponse()` opens the task (label screen + edit sheet), held
+  notification **taps**: `useLastNotificationResponse()` opens the task (label screen + edit bottom sheet), held
   until the DB is loaded and onboarding is done so cold-start taps work. Fired reminders are **kept** on
   the task — the Reminders screen shows them under **Past** until cleared or the task is checked.
 - **Label rename/recolor** — `labelStore.updateLabel` calls `taskStore.rescheduleLabelReminders` so

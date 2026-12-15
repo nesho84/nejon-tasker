@@ -230,7 +230,7 @@ export default function EditTask() {
   const fixedFooter = (
     <>
       {/* Divider above footer */}
-      <View style={[globalStyles.modalDivider, { backgroundColor: theme.divider }]} />
+      <View style={[globalStyles.bottomSheetDivider, { backgroundColor: theme.divider }]} />
 
       <View style={[globalStyles.btnRow, { borderTopColor: theme.divider }]}>
         {/* Cancel button */}
@@ -261,12 +261,12 @@ export default function EditTask() {
       colors={{ sheetBackgroundColor: theme.bg2, handleColor: theme.handle, headerBarBorderColor: 'transparent' }}
       footer={fixedFooter}
     >
-      <View style={globalStyles.modalContainer}>
+      <View style={globalStyles.bottomSheetContainer}>
 
         {/* Title row */}
-        <View style={globalStyles.modalTitleRow}>
+        <View style={globalStyles.bottomSheetTitleRow}>
           {/* Left: Title */}
-          <Text style={[globalStyles.modalTitle, { color: label?.color }]}>
+          <Text style={[globalStyles.bottomSheetTitle, { color: label?.color }]}>
             {tr.forms.editTask}
           </Text>
           {/* Right: Share task icon — wrapper owns the tap (bigger target + press feedback) */}
@@ -282,7 +282,7 @@ export default function EditTask() {
         </View>
 
         {/* Divider below title */}
-        <View style={[globalStyles.modalDivider, { backgroundColor: theme.divider }]} />
+        <View style={[globalStyles.bottomSheetDivider, { backgroundColor: theme.divider }]} />
 
         {/* Text input */}
         <Text style={[globalStyles.inputLabel, { color: theme.label }]}>{tr.forms.task}</Text>

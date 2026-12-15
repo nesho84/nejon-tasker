@@ -80,7 +80,7 @@ export default function EditLabel() {
   const fixedFooter = (
     <>
       {/* Divider above footer */}
-      <View style={[globalStyles.modalDivider, { backgroundColor: theme.divider }]} />
+      <View style={[globalStyles.bottomSheetDivider, { backgroundColor: theme.divider }]} />
 
       <View style={[globalStyles.btnRow, { borderTopColor: theme.divider }]}>
         {/* Cancel button */}
@@ -111,22 +111,22 @@ export default function EditLabel() {
       colors={{ sheetBackgroundColor: theme.bg2, handleColor: theme.handle, headerBarBorderColor: 'transparent' }}
       footer={fixedFooter}
     >
-      <View style={globalStyles.modalContainer}>
+      <View style={globalStyles.bottomSheetContainer}>
 
-        {/* Bail out on a missing/stale label (e.g. it was deleted while this modal was
-            open) — keep the sheet itself mounted so Cancel/drag-to-dismiss still work. */}
+        {/* Bail out on a missing/stale label (e.g. it was deleted while this bottom sheet was
+            open) — keep the bottom sheet itself mounted so Cancel/drag-to-dismiss still work. */}
         {label && (
           <>
             {/* Title row */}
-            <View style={globalStyles.modalTitleRow}>
-              <Text style={[globalStyles.modalTitle, { color: labelColor }]}>
+            <View style={globalStyles.bottomSheetTitleRow}>
+              <Text style={[globalStyles.bottomSheetTitle, { color: labelColor }]}>
                 {tr.forms.editLabel}
               </Text>
               <View style={[globalStyles.accentDot, { backgroundColor: labelColor, shadowColor: labelColor }]} />
             </View>
 
             {/* Divider below title */}
-            <View style={[globalStyles.modalDivider, { backgroundColor: theme.divider }]} />
+            <View style={[globalStyles.bottomSheetDivider, { backgroundColor: theme.divider }]} />
 
             {/* Text input */}
             <Text style={[globalStyles.inputLabel, { color: theme.label }]}>{tr.forms.label}</Text>

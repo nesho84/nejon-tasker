@@ -38,7 +38,7 @@ under "Architecture" — read it before making cross-cutting changes. Key points
 - **Routing** is Expo Router (file-based). `src/app/_layout.tsx` initializes SQLite and loads the
   task/label stores *before* rendering (shows `AppLoading` until ready), then gates the app behind
   `onboardingStore.onboardingComplete` using `<Stack.Protected>`. Route groups: `(main)`
-  (a `react-native-drawer-layout` Drawer over a Stack), `(modals)` (transparent bottom sheets),
+  (a `react-native-drawer-layout` Drawer over a Stack), `(sheets)` (transparent bottom sheets),
   `(onboarding)`.
 
 - **Data is two-tier.** Domain data (tasks, labels) lives in **SQLite** (`expo-sqlite`, `tasks.db`):

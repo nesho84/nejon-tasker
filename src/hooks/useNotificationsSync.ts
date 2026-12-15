@@ -41,7 +41,7 @@ export function useNotificationsSync(isDbReady: boolean) {
             const taskId = lastResponse.notification.request.content.data?.taskId;
             const task = typeof taskId === 'string' ? useTaskStore.getState().getTaskById(taskId) : undefined;
 
-            // Open the task's label, then its edit sheet on top
+            // Open the task's label, then its edit bottom sheet on top
             if (task && !task.isDeleted) {
                 router.navigate(`/tasks?labelId=${task.labelId}`);
                 router.navigate({
