@@ -4,14 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Docs
 
-`docs/` holds the project documents: `roadmap.md` (bugs to investigate, later work, future features),
-`architecture.md`, `testing.md` and `release.md`. Keep them current in the same change. How we work is the last section of this file.
+`docs/` holds the project documents: `roadmap.md` (bugs to investigate, later work, future features, findings),
+`testing.md` and `release.md`. Keep them current in the same change. How we work is the last section of this file.
 
 ## Critical: Expo SDK version
 
 This project is on **Expo SDK 58 / React Native 0.88 / React 19.3**. Expo APIs change between
 major versions — consult the versioned docs at https://docs.expo.dev/versions/v58.0.0/ before
-writing any Expo/RN code (see `AGENTS.md`). Do not assume APIs from other SDK versions.
+writing any Expo/RN code. Do not assume APIs from other SDK versions.
 
 ## Commands
 
@@ -37,8 +37,8 @@ Native modules (`expo-sqlite`, `expo-notifications`, `expo-battery`, `expo-inten
 
 ## Architecture
 
-Detailed architecture (data layer, stores, routing, notifications, backup) lives in `docs/architecture.md`
-— read it before making cross-cutting changes. Key points to internalize:
+Read this before making cross-cutting changes. The features and the folder tree are in `README.md`. Key points to internalize
+(the details follow below the list):
 
 - **Routing** is Expo Router (file-based). `src/app/_layout.tsx` initializes SQLite and loads the
   task/label stores *before* rendering (shows `AppLoading` until ready), then gates the app behind
@@ -65,7 +65,7 @@ Detailed architecture (data layer, stores, routing, notifications, backup) lives
   (e.g. `useTaskFilter`) use a plain `useX` name and a named export, like every other hook.
 
 - **Auto modals** (Store update, Enable notifications, Store review) share `autoModalsStore`; the rules and the
-  startup order live in `useAutoModalsSync`. See `docs/architecture.md` "Auto modals".
+  startup order live in `useAutoModalsSync`. See "Auto modals" below.
 
 - **Notifications** use **expo-notifications** (not notifee). `useNotificationsSync` (`src/hooks`) owns
   permission requests, the task-reminder scheduler (a `DATE` trigger so Android fires at the exact
@@ -92,7 +92,89 @@ Detailed architecture (data layer, stores, routing, notifications, backup) lives
   upstream PR #628). Remove the shim once a release includes that fix. Its Reanimated
   "Dependencies should only be used on the web" dev warning is harmless.
   **Known bug (Nov 2026, not fixed): a row gets stuck active.** The cause, the repro, the fix and the
-  `react-native-reorderable-list` migration notes are in `docs/architecture.md`, "Known issues".
+  `react-native-reorderable-list` migration notes are in `docs/roadmap.md`, "Findings".
+
+### Data — SQLite + Zustand (two-tier)
+
+Domain data is stored in **SQLite** (`expo-sqlite`, database file `tasks.db`):
+
+| Layer | Responsibility |
+|---|---|
+| `src/db/database.ts` | Opens the DB, defines the `labels` / `tasks` schema in `setupDatabase()` |
+| `src/db/task.repo.ts`, `label.repo.ts` | All SQL queries (CRUD, reorder, soft/hard delete, restore) |
+| `taskStore`, `labelStore` (Zustand) | In-memory cache loaded from the repos at startup; **writes through to SQLite on every mutation** |
+
+Components read from the stores; stores call the repos. **Never query SQLite directly from a component.**
+
+Settings stores are persisted separately with Zustand's `persist` middleware + **expo-sqlite's
+built-in kv-store** (`expo-sqlite/kv-store`, its own `ExpoSQLiteStorage` db file — not `tasks.db`),
+via the `kvStorage` adapter in `src/store/storage.ts`:
+
+| Store | Purpose | Persistence |
+|---|---|---|
+| `taskStore` | Tasks cache + CRUD / reorder / favorite / trash actions | SQLite |
+| `labelStore` | Labels cache + CRUD / reorder actions | SQLite |
+| `themeStore` | Light / dark theme | SQLite kv-store |
+| `languageStore` | Active language + translation strings | SQLite kv-store |
+| `onboardingStore` | First-launch gate (`onboardingComplete`) | SQLite kv-store |
+| `autoModalsStore` | State of the 3 auto modals (Store update, Notif reminder, Store review): next-show time, last show, show count, done | SQLite kv-store |
+
+### Notifications & Reminders
+
+Powered by **`expo-notifications`** (local notifications only — no push, no notifee). The pieces:
+
+- **`services/notificationsService.ts`** — the Android **default** channel, and
+  `scheduleNotification(task, label, tr)` with a `DATE` trigger (absolute time) so Android fires it at
+  the exact clock time rather than a drifting countdown. Content: label title (over 25 chars → first 20
+  + "...", like the drawer), "Task Reminder" subtext, label color, task text (trimmed, cut at 200 chars —
+  the tap opens the full task), `data: { taskId }`.
+- **`hooks/useNotificationsSync.ts`** (root layout's global hooks, `useNotificationsSync(isDbReady)`) — the foreground handler, and
+  notification **taps**: `useLastNotificationResponse()` opens the task (label screen + edit bottom sheet), held
+  until the DB is loaded and onboarding is done so cold-start taps work. Fired reminders are **kept** on
+  the task — the Reminders screen shows them under **Past** until cleared or the task is checked.
+- **Label rename/recolor** — `labelStore.updateLabel` calls `taskStore.rescheduleLabelReminders` so
+  scheduled notifications pick up the new title/color.
+- **Permission + settings deep-links** (`utils/system.ts`, via `expo-intent-launcher`): permission
+  request, the battery-optimization flow (status read with
+  `expo-battery.isBatteryOptimizationEnabledAsync()` → one-tap "Allow" dialog when still optimized, or
+  the battery list when already exempt), the exact-alarm "Alarms & reminders" screen, and the app's
+  notification settings.
+
+Reliable delivery on Android requires both the **exact-alarm** permission and a **battery-optimization
+exemption** (Doze otherwise batches/delays alarms). `USE_EXACT_ALARM` is intentionally **not** declared
+(it locks the alarm toggle on and is Play-restricted) — only the user-revocable `SCHEDULE_EXACT_ALARM`.
+
+### Auto modals
+
+Three modals open on their own. Their state lives in `autoModalsStore`; the waits are constants at the
+top of that file, and the rules (`canShowStoreUpdate`, `canShowNotifReminder`, `canShowStoreReview`)
+live in `src/hooks/useAutoModalsSync.ts`. Each `show…Modal()` in `src/components/*Modal.tsx` only shows the
+modal and records the show.
+
+| Modal | First wait | After closing / "Later" | Stops for good |
+|---|---|---|---|
+| Store update | none | next launch, next launch, then every 3 days | never |
+| Enable notifications | 3 days | 7 days, then 14 | after 3 shows |
+| Store review (Android only) | none | 7 days | after 3 shows, "Open Store", or "Already rated" |
+
+No auto modal opens while another modal is open.
+
+**Launch order** (`checkAutoModalsOnStart`, once per launch after onboarding, the first device-settings
+sync, and the kv-store hydration of `autoModalsStore` and `debugStore`) — at most one of:
+1. **Store update** — if the store check (`checkForStoreUpdate` in `src/services/storeUpdateService.ts`, also used by
+   Settings → "Check for update"; 5 s timeout, release builds only) reports
+   an update and it's due. "No update" while online resets its cycle; offline, a failed check (sideloaded
+   build, iOS without an AppStoreID) or a timeout change nothing.
+2. **Enable notifications** — if due. Granting resets it; turning notifications off again starts the
+   3-day wait. **Enable notifications** calls `requestNotificationPermission()`, which offers system
+   settings when no system dialog is possible anymore.
+
+**Store review** keeps its own trigger — the 3rd task checked on a day (`TaskItem`) — and opens there when
+`canShowStoreReview()`. It also waits for a later session when Store update or Enable notifications already
+showed in this one.
+
+**Manual opens** skip the checks and aren't recorded: Store review from About (`fromAbout`), and
+Settings → "Check for update" (`showStoreUpdateModal(true)`). The debug panel previews count like a real show.
 
 ## How we work
 

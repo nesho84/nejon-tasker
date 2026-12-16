@@ -35,7 +35,7 @@ assets/
 └── icons/                 # App, notification, and splash icons
 ```
 
-How the parts work together is in [docs/architecture.md](docs/architecture.md).
+How the parts work together is in [CLAUDE.md](CLAUDE.md), "Architecture".
 
 ## Prerequisites
 
@@ -79,7 +79,6 @@ Before a release, check for Expo and package updates. Versions, signing, OTA upd
 | File | What's in it |
 | --- | --- |
 | [docs/roadmap.md](docs/roadmap.md) | Bugs to investigate, later work, future features |
-| [docs/architecture.md](docs/architecture.md) | Routing, data (SQLite + Zustand), notifications, backup, auto modals, i18n, known issues |
 | [docs/testing.md](docs/testing.md) | Checks and testing on the phone |
 | [docs/release.md](docs/release.md) | Before a release, versions, builds, signing, permissions, logs, build errors, OTA updates, package updates |
 | [CLAUDE.md](CLAUDE.md) | Working notes for Claude Code, and how we work |

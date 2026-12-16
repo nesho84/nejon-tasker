@@ -33,7 +33,7 @@ Every change is tried on the phone, together with the cases that apply to it.
 | Closed app | `adb shell am force-stop com.nejon.nejontasker`, then wait for a reminder and tap it (cold start opens the task) |
 | Alarms | `adb shell dumpsys alarm` lists the planned alarms; count them before and after |
 | Fast taps | tap every button that sends a request several times quickly; it must run once |
-| Drag-to-reorder | drag tasks and labels, also dropping a row back in its own spot (see "Known issues" in [architecture.md](architecture.md)) |
+| Drag-to-reorder | drag tasks and labels, also dropping a row back in its own spot (see "Findings" in [roadmap.md](roadmap.md)) |
 | Rotation | auto-rotate on, every screen and bottom sheet in landscape |
 | Language | switch the language, then check the long one (German) |
 | Typing | type letter by letter, also with another keyboard, not only whole words |
