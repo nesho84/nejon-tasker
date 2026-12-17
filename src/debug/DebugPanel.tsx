@@ -90,13 +90,11 @@ export default function DebugPanel() {
                     color={theme.info}
                     onPress={() => useOnboardingStore.getState().setOnboarding(false)}
                 />
-                <DebugToggle
+                <DebugButton
                     label="Toggle Ads"
                     color={theme.indigo}
-                    value={adsEnabled}
                     hint={ADS_HINT}
-                    right={adsBadge}
-                    onPress={toggleAds}
+                    onPress={toggleAds} right={adsBadge}
                 />
             </DebugSection>
 

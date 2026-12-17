@@ -5,20 +5,20 @@ import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-
 import { ReactNode, useState } from "react";
 import { Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
+interface ToggleProps {
+    label: string;
+    color?: string;
+    value: boolean;
+    hint?: string;
+    onPress: () => void;
+}
+
 interface ButtonProps {
     label: string;
     color: string;
     right?: ReactNode;
     hint?: string;
     disabled?: boolean;
-    onPress: () => void;
-}
-
-interface ToggleProps {
-    label: string;
-    color?: string;
-    value: boolean;
-    hint?: string;
     onPress: () => void;
 }
 
