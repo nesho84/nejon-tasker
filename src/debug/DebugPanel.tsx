@@ -7,14 +7,15 @@ import { debugTaskReminderN, showScheduledNJsonModal } from "./debugNotifs";
 import { clearAllData, seedDummyData } from "./debugSeed";
 import { StoreUpdatePreview, useDebugStore } from "./debugStore";
 import {
+    ADS_HINT,
     Badge,
     CHECK_FAILED_HINT,
     DebugButton,
     DebugSection,
     DebugToggle,
     NOTIF_REMINDER_HINT,
-    STORE_REVIEW_HINT,
     SEED_HINT,
+    STORE_REVIEW_HINT,
     STORE_UPDATE_HINT,
     STORE_UPDATE_LAUNCH_HINT,
     TEST_REMINDER_HINT,
@@ -29,7 +30,9 @@ export default function DebugPanel() {
     const storeUpdatePreview = useDebugStore((state) => state.storeUpdatePreview);
     const setStoreUpdatePreview = useDebugStore((state) => state.setStoreUpdatePreview);
     const forceStoreUpdateOnLaunch = useDebugStore((state) => state.forceStoreUpdateOnLaunch);
+    const adsEnabled = useDebugStore((state) => state.adsEnabled);
     const toggleStoreUpdateOnLaunch = useDebugStore((state) => state.toggleStoreUpdateOnLaunch);
+    const toggleAds = useDebugStore((state) => state.toggleAds);
 
     // Local state
     const [busy, setBusy] = useState(false);
@@ -72,6 +75,9 @@ export default function DebugPanel() {
     const notifSecondsKilled = 30; // enough time to swipe the app away (cold-start tap)
     const notifSecondsBadge = <Badge label={`${notifSeconds}s`} color={theme.placeholder} bg={theme.divider} />;
     const notifSecondsKilledBadge = <Badge label={`${notifSecondsKilled}s`} color={theme.placeholder} bg={theme.divider} />;
+    const adsBadge = adsEnabled
+        ? <Badge label="ON" color={theme.green} bg={theme.green + "20"} />
+        : <Badge label="OFF" color={theme.danger} bg={theme.overlay} />;
 
     // Main component
     return (
@@ -83,6 +89,14 @@ export default function DebugPanel() {
                     label="Show Onboarding Screen"
                     color={theme.info}
                     onPress={() => useOnboardingStore.getState().setOnboarding(false)}
+                />
+                <DebugToggle
+                    label="Toggle Ads"
+                    color={theme.indigo}
+                    value={adsEnabled}
+                    hint={ADS_HINT}
+                    right={adsBadge}
+                    onPress={toggleAds}
                 />
             </DebugSection>
 

@@ -4,6 +4,7 @@ import {
     CONNECTIVITY_DEBOUNCE_MS,
 } from "@/constants/ads";
 import { HIT_SLOP_8 } from "@/constants/styles";
+import { useDebugStore } from "@/debug/debugStore";
 import { useKeyboard } from "@/hooks/useKeyboard";
 import { useAdsStore } from "@/store/adsStore";
 import { useLanguageStore } from "@/store/languageStore";
@@ -30,6 +31,9 @@ export default function AdBanner() {
     const theme = useThemeStore((state) => state.theme);
     const tr = useLanguageStore((state) => state.tr);
     const canRequestAds = useAdsStore((state) => state.canRequestAds);
+
+    // DEBUG: ads off on this phone (Debug Panel toggle)
+    const adsEnabled = useDebugStore((state) => state.adsEnabled);
 
     // Mounted outside any SafeAreaView, so the gesture-nav inset (and in landscape the side
     // insets: nav buttons, camera cutout) must be applied here directly
@@ -144,7 +148,7 @@ export default function AdBanner() {
         return () => clearTimeout(timer);
     }, [loaded]);
 
-    if (!canRequestAds || dismissed) return null;
+    if (!canRequestAds || dismissed || !adsEnabled) return null;
 
     return (
         // Collapsed to zero height until an ad has actually rendered — the native banner paints

@@ -48,6 +48,9 @@ interface JsonViewerProps {
 }
 
 // How scenario-based features really trigger — shown under their ⓘ
+export const ADS_HINT =
+    "OFF hides the ad banner and loads no ads on this phone. Stays OFF across restarts, " +
+    "even with debug mode off, until you turn it on here.";
 export const STORE_UPDATE_LAUNCH_HINT =
     "When ON, every app start acts as if the store reported an update (no real check, no 5 s wait) — " +
     "so the launch order and the waits apply. Stays ON across restarts until you turn it off " +
